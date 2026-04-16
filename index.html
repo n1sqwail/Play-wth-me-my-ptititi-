@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وتين القلب - إسراء</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --p-pink: #ff007f; --neon-cyan: #00ffff; --gold: #ffd700; --dark: #000000; }
+        
+        body { 
+            margin: 0; padding: 0; background: var(--dark); 
+            height: 100vh; display: flex; justify-content: center; align-items: center; 
+            overflow: hidden; font-family: 'Tajawal', sans-serif;
+        }
+
+        /* نفق النيون الأسطوري */
+        body::before {
+            content: ''; position: absolute; width: 200%; height: 200%;
+            background-image: repeating-conic-gradient(rgba(255, 0, 127, 0.05) 0% 5%, transparent 5% 10%);
+            animation: rotateTunnel 30s linear infinite; z-index: 1; pointer-events: none;
+        }
+        @keyframes rotateTunnel { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .falling-item {
+            position: absolute; top: -50px; font-size: 26px; z-index: 9999;
+            animation: fall linear forwards; pointer-events: none;
+            color: var(--p-pink); text-shadow: 0 0 15px var(--p-pink);
+        }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        .game-container {
+            background: rgba(10, 10, 10, 0.8); backdrop-filter: blur(25px);
+            padding: 45px; border-radius: 50px; width: 90%; max-width: 500px;
+            border: 2px solid var(--neon-cyan); box-shadow: 0 0 50px var(--neon-cyan);
+            text-align: center; position: relative; z-index: 10;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        /* تأثير الظهور والبدء */
+        .reveal-anim { animation: revealEffect 1s cubic-bezier(0.19, 1, 0.22, 1) forwards; }
+        @keyframes revealEffect {
+            0% { filter: blur(15px); opacity: 0; transform: scale(0.9); }
+            100% { filter: blur(0); opacity: 1; transform: scale(1); }
+        }
+
+        #question {
+            font-size: 26px; color: #fff; min-height: 100px;
+            margin-bottom: 30px; font-weight: 700; line-height: 1.7;
+            transition: 0.5s ease-in-out;
+        }
+
+        .btn {
+            background: transparent; border: 2px solid var(--p-pink);
+            color: white; padding: 15px 35px; font-size: 18px;
+            border-radius: 50px; cursor: pointer; margin: 10px;
+            font-weight: bold; transition: 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            position: relative; overflow: hidden; z-index: 11;
+            box-shadow: 0 0 15px var(--p-pink);
+        }
+        .btn::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(135deg, transparent, rgba(0, 255, 255, 0.3), transparent);
+            transform: rotate(45deg); transition: 0.6s;
+        }
+        .btn:hover::before { left: 100%; }
+        .btn:hover { border-color: var(--neon-cyan); box-shadow: 0 0 30px var(--neon-cyan); transform: scale(1.05); }
+
+        .correct-flash { animation: correctGlow 0.4s; }
+        @keyframes correctGlow { 50% { background: rgba(0, 255, 255, 0.2); } }
+
+        .error-mode { border-color: #ff0000 !important; box-shadow: 0 0 60px #ff0000 !important; animation: shake 0.3s infinite; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
+
+        .footer-date { color: var(--gold); font-size: 24px; margin-top: 25px; text-shadow: 0 0 10px var(--gold); }
+    </style>
+</head>
+<body id="main-body">
+
+<div class="game-container reveal-anim" id="game-box">
+    <div id="content">
+        <div id="question">وتين القلب.. إسراء ❤️</div>
+        <div id="options">
+            <button class="btn" onclick="start()">دخول.. ✨</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const items = ['🌸', '💖', 'إسراء', '🌹', '✨', '💎'];
+    let step = 0;
+    let noPhase = 0;
+
+    // مطر القلوب المستمر
+    setInterval(() => {
+        const item = document.createElement('div');
+        item.className = 'falling-item';
+        item.innerText = items[Math.floor(Math.random() * items.length)];
+        item.style.left = Math.random() * 100 + 'vw';
+        item.style.animationDuration = (Math.random() * 2 + 3) + 's';
+        document.body.appendChild(item);
+        setTimeout(() => item.remove(), 5000);
+    }, 350);
+
+    const questions = [
+        { q: "ما هو تاريخ ميلاد وائل؟", opts: ["22/05/2007", "29/08/2007"], ans: 0 },
+        { q: "متى اعترفنا بحبنا لأول مرة؟", opts: ["29/08/2025", "22/05/2025"], ans: 0 },
+        { q: "تاريخ خطبتنا المنتظر؟", opts: ["22/05", "15/06"], ans: 0 },
+        { q: "تاريخ عقد قراننا؟", opts: ["29/08", "01/09"], ans: 0 },
+        { q: "يوم زفافنا الكبير؟", opts: ["19/10", "20/11"], ans: 0 },
+        { q: "ما هو اسم ابنتنا الأولى؟", opts: ["وتين", "ميار"], ans: 0 },
+        { q: "ما هو اسم ابننا المختار؟", opts: ["عثمان", "علي"], ans: 0 },
+        { q: "هل تحبين وائل؟", opts: ["نعم أعشقه!", "لا"], ans: 0 },
+        { q: "هل وائل هو أوسم شخص في العالم؟", opts: ["أكيد طبعاً", "لا"], ans: 0 },
+        { q: "هل ستوافقين على قطة في بيتنا؟", opts: ["نعم، من أجل وائل", "لا"], ans: 0 },
+        { q: "من هو 'وتين' قلبكِ؟", opts: ["وائل", "شخص آخر"], ans: 0 },
+        { q: "هل تريدين البقاء معه لآخر العمر؟", opts: ["وعد.. للأبد", "لا"], ans: 0 },
+        { q: "من سيهتم بالأطفال أكثر؟", opts: ["كلانا معاً", "إسراء فقط"], ans: 0 },
+        { q: "لو طلب وائل قطة ثانية؟", opts: ["سأوافق فوراً", "مستحيل"], ans: 0 },
+        { q: "أكثر شيء يحبه وائل في فيديوهات السيارات؟", opts: ["التصوير والبرستيج", "السرعة"], ans: 0 },
+        { q: "هل تتذكرين أول كلمة 'أحبك'؟", opts: ["نعم، في عروقي", "نسيتها"], ans: 0 },
+        { q: "من هو ملك قلبكِ؟", opts: ["وائل", "لا أحد"], ans: 0 },
+        { q: "هل ستظلين تحبينه عندما يشيب؟", opts: ["أكثر من الآن", "لا"], ans: 0 },
+        { q: "لو خيروكِ بين كنوز العالم ووائل؟", opts: ["وائل هو كنزي", "الكنوز"], ans: 0 },
+        { q: "هل أنتِ مِلك لوائل وحدكِ؟", opts: ["أنا مِلكه للأبد", "لا"], ans: 0 },
+        { q: "هل ستتحملين عناد وائل؟", opts: ["بكل حب", "لا"], ans: 0 },
+        { q: "هل وائل هو كل حياتكِ؟", opts: ["هو حياتي كلها", "لا"], ans: 0 }
+    ];
+
+    function start() { showNext(); }
+
+    function showNext() {
+        noPhase = 0;
+        const data = questions[step];
+        const qElem = document.getElementById("question");
+        const optDiv = document.getElementById("options");
+
+        qElem.style.opacity = "0";
+        qElem.style.filter = "blur(10px)";
+
+        setTimeout(() => {
+            qElem.innerText = data.q;
+            qElem.style.opacity = "1";
+            qElem.style.filter = "blur(0)";
+            
+            optDiv.innerHTML = ""; 
+            data.opts.forEach((o, i) => {
+                const b = document.createElement("button");
+                b.className = "btn";
+                b.innerText = o;
+                b.onclick = (e) => { e.stopPropagation(); handle(i); };
+                optDiv.appendChild(b);
+            });
+        }, 300);
+    }
+
+    function handle(idx) {
+        if (idx !== questions[step].ans) {
+            triggerStubborn();
+        } else {
+            document.getElementById("main-body").classList.add("correct-flash");
+            setTimeout(() => document.getElementById("main-body").classList.remove("correct-flash"), 400);
+            step++;
+            if (step < questions.length) showNext();
+            else finish();
+        }
+    }
+
+    function triggerStubborn() {
+        const qElem = document.getElementById("question");
+        const optDiv = document.getElementById("options");
+        document.getElementById("game-box").classList.add("error-mode");
+        
+        qElem.style.opacity = "0";
+        let msg = noPhase === 0 ? "متأكدة؟ وائل سيزعل! 🤨" : noPhase === 1 ? "فكري في وتين وعثمان يا جميلة! 💔" : "لا مجال للهروب.. سأعيد السؤال! 😤";
+        
+        setTimeout(() => {
+            qElem.innerText = msg;
+            qElem.style.opacity = "1";
+            optDiv.innerHTML = "";
+            if (noPhase < 2) {
+                noPhase++;
+                createConfirmButtons();
+            } else {
+                setTimeout(() => { 
+                    document.getElementById("game-box").classList.remove("error-mode"); 
+                    showNext(); 
+                }, 1500);
+            }
+        }, 300);
+    }
+
+    function createConfirmButtons() {
+        const optDiv = document.getElementById("options");
+        const bYes = document.createElement("button");
+        bYes.className = "btn"; bYes.innerText = "نعم متأكدة";
+        bYes.onclick = (e) => { e.stopPropagation(); triggerStubborn(); };
+        
+        const bNo = document.createElement("button");
+        bNo.className = "btn"; bNo.innerText = "تراجعت.. سأختار الصح";
+        bNo.onclick = (e) => { 
+            e.stopPropagation();
+            document.getElementById("game-box").classList.remove("error-mode"); 
+            showNext(); 
+        };
+        optDiv.appendChild(bYes); optDiv.appendChild(bNo);
+    }
+
+    function finish() {
+        document.getElementById("game-box").innerHTML = `
+            <h1 style="color:var(--neon-cyan); font-family:'Amiri'; font-size: 40px;">أحبكِ يا وتين قلبي</h1>
+            <p style="color:#fff; font-size: 1.3rem;">أجمل 22 سؤالاً مع أجمل إنسانة متمردة..</p>
+            <div class="footer-date">22/05 • 29/08 • 19/10</div>
+            <p style="color:var(--p-pink); margin-top:25px; font-weight:bold; font-size: 1.6rem;">وائل يعشقكِ للأبد ❤️</p>
+        `;
+    }
+</script>
+</body>
+</html>
